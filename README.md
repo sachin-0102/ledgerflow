@@ -15,6 +15,7 @@ macOS and Linux.
 ```sh
 task up      # start Postgres and the Temporal dev server, wait until healthy
 task test    # go vet + all tests, including Postgres integration tests
+task ci      # the CI checks (go vet, go test -race) in a Linux container
 task hello   # run the hello-world workflow end to end
 task api     # accounts HTTP service on :8080
 task down    # stop the stack (task reset also deletes the data volume)

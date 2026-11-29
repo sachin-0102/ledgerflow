@@ -2,6 +2,8 @@ version: '3'
 
 vars:
   DATABASE_URL: postgres://ledgerflow:ledgerflow@localhost:5432/ledgerflow?sslmode=disable
+  # Keep in step with the go directive in go.mod, which CI uses.
+  GO_IMAGE: golang:1.27.4
 
 tasks:
   up:
@@ -27,6 +29,20 @@ tasks:
     cmds:
       - go vet ./...
       - go test ./...
+
+  ci:
+    desc: Run the CI checks (go vet, go test -race) in a Linux container, as GitHub Actions does
+    deps: [up]
+    cmds:
+      - >-
+        docker run --rm
+        --network ledgerflow_default
+        -v "{{.ROOT_DIR}}:/src" -w /src
+        -v ledgerflow-gomod:/go/pkg/mod
+        -v ledgerflow-gocache:/root/.cache/go-build
+        -e LEDGERFLOW_TEST_DATABASE_URL="postgres://ledgerflow:ledgerflow@postgres:5432/ledgerflow?sslmode=disable"
+        {{.GO_IMAGE}}
+        sh -c "go vet ./... && go test -race -count=1 ./..."
 
   hello:
     desc: Run the hello-world Temporal workflow end to end
