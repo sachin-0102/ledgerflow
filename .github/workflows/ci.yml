@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.1-alpine
+        env:
+          POSTGRES_USER: ledgerflow
+          POSTGRES_PASSWORD: ledgerflow
+          POSTGRES_DB: ledgerflow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ledgerflow -d ledgerflow"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    env:
+      LEDGERFLOW_TEST_DATABASE_URL: postgres://ledgerflow:ledgerflow@localhost:5432/ledgerflow?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      # -race runs here on Linux; locally on Windows it needs a C compiler.
+      - run: go test -race ./...

@@ -1,0 +1,49 @@
+version: '3'
+
+vars:
+  DATABASE_URL: postgres://ledgerflow:ledgerflow@localhost:5432/ledgerflow?sslmode=disable
+
+tasks:
+  up:
+    desc: Start Postgres and the Temporal dev server, and wait until both are healthy
+    cmds:
+      - docker compose up -d --wait
+
+  down:
+    desc: Stop the stack (keeps the Postgres volume)
+    cmds:
+      - docker compose down
+
+  reset:
+    desc: Stop the stack and delete the Postgres volume
+    cmds:
+      - docker compose down -v
+
+  test:
+    desc: Run all tests, including Postgres integration tests
+    deps: [up]
+    env:
+      LEDGERFLOW_TEST_DATABASE_URL: '{{.DATABASE_URL}}'
+    cmds:
+      - go vet ./...
+      - go test ./...
+
+  hello:
+    desc: Run the hello-world Temporal workflow end to end
+    deps: [up]
+    cmds:
+      - go run ./cmd/hello {{.CLI_ARGS}}
+
+  api:
+    desc: Run the accounts HTTP service on :8080
+    deps: [up]
+    env:
+      DATABASE_URL: '{{.DATABASE_URL}}'
+    cmds:
+      - go run ./cmd/api
+
+  chaos:
+    desc: Chaos test for the payout saga (Phase 2)
+    cmds:
+      - echo "Not built yet. The chaos test arrives in Phase 2."
+      - exit 1

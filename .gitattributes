@@ -1,0 +1,6 @@
+# Keep LF in the repo and working tree so scripts, Dockerfiles and YAML behave
+# the same on Windows, in containers and in CI.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
